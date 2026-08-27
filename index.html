@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="JorgeFlix — Buscador de películas y series en español alojadas en OK.ru. Construye el comando, elige motor y abre la función." />
+    <meta name="theme-color" content="#1a1216" />
+    <title>JorgeFlix · Buscador OK.ru</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a4161a'/%3E%3Cpath d='M26 20l20 12-20 12z' fill='%23ffb703'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100%;
+        background-color: #1a1216;
+        color: #f6ecdd;
+      }
+    </style>
+    <script>
+      // 在 React 加载前立即设置主题，避免闪烁
+      (function () {
+        const isInIframe = window.self !== window.top;
+
+        function applyThemeToDOM(theme) {
+          document.documentElement.classList.remove("light", "dark");
+          document.documentElement.classList.add(theme);
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+
+        if (isInIframe) {
+          // 监听父窗口主动推送的主题消息
+          window.addEventListener("message", function (event) {
+            if (event.data && typeof event.data.theme === "string") {
+              const theme = event.data.theme;
+              if (theme === "light" || theme === "dark") {
+                applyThemeToDOM(theme);
+              }
+            }
+          });
+        } else {
+          // 非 iframe 环境，使用默认 dark 主题
+          applyThemeToDOM("dark");
+        }
+      })();
+    </script>
+    <script>
+      (function () {
+        if (window.self === window.top) return;
+        var reported = {};
+        window.addEventListener("error", function (event) {
+          // 资源加载失败的 error 事件没有 message，此处仅上报 JS 运行时错误
+          if (!event || !event.message) return;
+          var key =
+            event.message + "|" + (event.filename || "") + "|" + (event.lineno || 0);
+          if (reported[key]) return; // 相同错误只上报一次，避免渲染循环刷屏
+          reported[key] = true;
+          try {
+            window.parent.postMessage(
+              {
+                type: "sandbox-runtime-error",
+                payload: {
+                  message: String(event.message).slice(0, 500),
+                  filename: event.filename || "",
+                  lineno: event.lineno || 0,
+                  colno: event.colno || 0,
+                  stack:
+                    event.error && event.error.stack
+                      ? String(event.error.stack).slice(0, 2000)
+                      : ""
+                }
+              },
+              "*"
+            );
+          } catch (e) {
+            /* 上报失败不影响页面运行 */
+          }
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Si la página se abre con doble clic (file://), los módulos ES se bloquean por CORS.
+         Este aviso muestra los pasos exactos para ejecutar el proyecto. -->
+    <script>
+      (function () {
+        if (window.location.protocol !== "file:") return;
+        function show() {
+          if (document.getElementById("jf-file-notice")) return;
+          var style = document.createElement("style");
+          style.textContent =
+            "#jf-file-notice{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:#120c10;font-family:'Manrope','Segoe UI',sans-serif;color:#f6ecdd}" +
+            "#jf-file-notice .card{max-width:560px;width:100%;background:#241920;border:1px solid #3d2c35;border-radius:10px;box-shadow:0 40px 90px -20px rgba(0,0,0,.9);overflow:hidden}" +
+            "#jf-file-notice .bar{height:5px;background:linear-gradient(90deg,#a4161a,#e5383b 50%,#a4161a)}" +
+            "#jf-file-notice .body{padding:1.75rem}" +
+            "#jf-file-notice h1{margin:0;font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.05em;line-height:1.05}" +
+            "#jf-file-notice h1 span{color:#ffb703}" +
+            "#jf-file-notice p{margin:.9rem 0 0;font-size:.92rem;line-height:1.65;color:#bda89f}" +
+            "#jf-file-notice .opt{margin-top:1.35rem}" +
+            "#jf-file-notice .opt b{display:block;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:#8a7474;margin-bottom:.5rem}" +
+            "#jf-file-notice code{display:block;background:#120c10;border:1px solid #3d2c35;border-radius:8px;padding:.6rem .85rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:#ffb703;margin-bottom:.45rem;user-select:all}" +
+            "#jf-file-notice .url{color:#f6ecdd;font-weight:700}" +
+            "#jf-file-notice .foot{margin-top:1.4rem;padding-top:1rem;border-top:1px solid #3d2c35;font-size:.78rem;color:#8a7474;line-height:1.6}";
+          document.head.appendChild(style);
+          var el = document.createElement("div");
+          el.id = "jf-file-notice";
+          el.innerHTML =
+            '<div class="card"><div class="bar"></div><div class="body">' +
+            "<h1>LA FUNCIÓN NECESITA <span>UN SERVIDOR LOCAL</span></h1>" +
+            "<p>Has abierto <strong>index.html</strong> con doble clic desde el sistema de archivos (protocolo <strong>file://</strong>). Los navegadores bloquean los módulos de JavaScript bajo ese protocolo —es el error de CORS que ves en la consola—, por eso la app no arranca. Ejecuta el proyecto con uno de estos dos flujos:</p>" +
+            '<div class="opt"><b>Opción A · Desarrollo</b>' +
+            "<code>npm install</code>" +
+            "<code>npm run dev</code>" +
+            '<p style="margin-top:.35rem">Después abre <span class="url">http://localhost:3000</span> en tu navegador.</p></div>' +
+            '<div class="opt"><b>Opción B · Versión compilada</b>' +
+            "<code>npm run build</code>" +
+            "<code>npx vite preview</code>" +
+            '<p style="margin-top:.35rem">Sirve la carpeta <strong>dist/</strong> en <span class="url">http://localhost:4173</span>.</p></div>' +
+            '<p class="foot">Regla de oro: nunca abras index.html directamente; una app de Vite siempre se sirve por HTTP.</p>' +
+            "</div></div>";
+          document.body.appendChild(el);
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", show);
+        } else {
+          show();
+        }
+      })();
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
